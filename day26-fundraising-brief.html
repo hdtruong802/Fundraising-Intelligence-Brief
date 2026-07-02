@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Báo cáo phân tích gọi vốn - Artisan AI</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080a0f;
+      --panel: #10141d;
+      --panel-2: #151b26;
+      --text: #eef3ff;
+      --muted: #aab5c8;
+      --soft: #738098;
+      --line: #283142;
+      --accent: #48d5b5;
+      --accent-2: #7aa8ff;
+      --warn: #ffd166;
+      --danger: #ff7b86;
+      --ok: #79e28d;
+      --shadow: 0 18px 60px rgba(0, 0, 0, .35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(72, 213, 181, .12), transparent 32rem),
+        radial-gradient(circle at 80% 8%, rgba(122, 168, 255, .12), transparent 36rem),
+        var(--bg);
+      color: var(--text);
+      font: 16px/1.6 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .shell {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    header {
+      min-height: 88vh;
+      display: grid;
+      align-items: center;
+      padding: 56px 0 28px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, .8fr);
+      gap: 36px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      max-width: 900px;
+      margin-top: 14px;
+      font-size: clamp(42px, 7vw, 86px);
+    }
+
+    .lead {
+      max-width: 760px;
+      margin: 24px 0 0;
+      color: var(--muted);
+      font-size: clamp(18px, 2vw, 22px);
+    }
+
+    .hero-panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: linear-gradient(180deg, rgba(21, 27, 38, .96), rgba(12, 16, 24, .96));
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .stat {
+      min-height: 116px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #0b1018;
+      padding: 16px;
+    }
+
+    .stat strong {
+      display: block;
+      color: var(--text);
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      border-block: 1px solid rgba(255, 255, 255, .08);
+      background: rgba(8, 10, 15, .84);
+      backdrop-filter: blur(16px);
+    }
+
+    .nav-inner {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 0;
+    }
+
+    .nav-inner a {
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 12px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    section {
+      padding: 64px 0;
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, .72fr) minmax(260px, .28fr);
+      gap: 28px;
+      align-items: end;
+      margin-bottom: 24px;
+    }
+
+    h2 {
+      font-size: clamp(30px, 4vw, 48px);
+    }
+
+    .section-note {
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid.cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid.cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(16, 20, 29, .94);
+      padding: 20px;
+      overflow-x: auto;
+    }
+
+    .card h3 {
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+
+    .card p,
+    .card li {
+      color: var(--muted);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      border-radius: 999px;
+      background: rgba(72, 213, 181, .12);
+      color: var(--accent);
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    ul,
+    ol {
+      margin: 12px 0 0;
+      padding-left: 20px;
+    }
+
+    li + li {
+      margin-top: 8px;
+    }
+
+    .timeline {
+      counter-reset: step;
+      display: grid;
+      gap: 14px;
+    }
+
+    .step {
+      counter-increment: step;
+      display: grid;
+      grid-template-columns: 54px minmax(0, 1fr);
+      gap: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      padding: 18px;
+    }
+
+    .step::before {
+      content: counter(step);
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #071018;
+      font-weight: 900;
+      font-size: 22px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--line);
+      padding: 14px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 13px;
+      text-transform: uppercase;
+    }
+
+    td {
+      color: var(--muted);
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .bad {
+      border-color: rgba(255, 123, 134, .4);
+    }
+
+    .good {
+      border-color: rgba(121, 226, 141, .4);
+    }
+
+    .bad h3 {
+      color: var(--danger);
+    }
+
+    .good h3 {
+      color: var(--ok);
+    }
+
+    .quote {
+      border-left: 4px solid var(--accent);
+      background: rgba(72, 213, 181, .08);
+      padding: 16px 18px;
+      color: var(--text);
+      font-size: 18px;
+    }
+
+    .print-tip {
+      color: var(--soft);
+      font-size: 13px;
+      margin-top: 28px;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 32px 0 54px;
+      color: var(--soft);
+    }
+
+    @media (max-width: 860px) {
+      header {
+        min-height: auto;
+      }
+
+      .hero,
+      .section-head,
+      .grid.cols-2,
+      .grid.cols-3,
+      .compare {
+        grid-template-columns: 1fr;
+      }
+
+      .stat-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        color: #111;
+      }
+
+      nav,
+      .print-tip {
+        display: none;
+      }
+
+      .card,
+      .hero-panel,
+      .step,
+      table {
+        break-inside: avoid;
+        background: #fff;
+        color: #111;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="shell">
+    <div class="hero">
+      <div>
+        <div class="eyebrow">Báo cáo phân tích gọi vốn</div>
+        <h1>Artisan AI và cơ hội gọi vốn cho sản phẩm AI hỗ trợ founder</h1>
+        <p class="lead">Phân tích deal Artisan AI gọi vốn Series A trị giá US$25M, đối chiếu khung gọi vốn, lập danh sách nhà đầu tư phù hợp và đánh giá khả năng gọi vốn cho AI Fundraising Intelligence Copilot tại Việt Nam/Đông Nam Á.</p>
+      </div>
+      <aside class="hero-panel" aria-label="Tóm tắt báo cáo">
+        <span class="tag">Tóm tắt báo cáo</span>
+        <div class="stat-grid">
+          <div class="stat"><strong>$25M</strong><span>Quy mô vòng Series A của Artisan AI</span></div>
+          <div class="stat"><strong>5</strong><span>Nhà đầu tư phù hợp với ý tưởng sản phẩm</span></div>
+          <div class="stat"><strong>Seed</strong><span>Vòng gọi vốn mục tiêu sau khi có số liệu sử dụng</span></div>
+          <div class="stat"><strong>$150K</strong><span>Mức vốn pre-seed tối thiểu đề xuất</span></div>
+        </div>
+      </aside>
+    </div>
+  </header>
+
+  <nav>
+    <div class="shell nav-inner">
+      <a href="#summary">Tóm tắt</a>
+      <a href="#completed-case">Deal Case</a>
+      <a href="#investors">Nhà đầu tư</a>
+      <a href="#memo">Đánh giá</a>
+      <a href="#sources">Nguồn</a>
+    </div>
+  </nav>
+
+  <main>
+    <section id="summary" class="shell">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Tóm tắt điều hành</div>
+          <h2>Artisan AI là case tham chiếu tốt cho mô hình AI tự động hóa quy trình kinh doanh.</h2>
+        </div>
+        <p class="section-note">Ý tưởng sản phẩm có thể gọi vốn sau khi chứng minh được người dùng thật, mức độ quay lại và khả năng trả tiền. Hướng phù hợp trước mắt là pre-seed, accelerator, angel hoặc các pilot chiến lược.</p>
+      </div>
+
+      <div class="grid cols-3">
+        <article class="card">
+          <h3>Deal được phân tích</h3>
+          <p>Artisan AI gọi vốn US$25M vòng Series A vào tháng 4/2025, do Glade Brook Capital dẫn dắt. Công ty xây dựng “nhân viên AI” cho các quy trình kinh doanh, bắt đầu với Ava cho sales chủ động.</p>
+        </article>
+        <article class="card">
+          <h3>Định vị vòng gọi vốn</h3>
+          <p>Deal thuộc nhóm Series A-B trong khung gọi vốn cổ phần của startup. Theo bảng VC vs PE, vòng này nằm ở nhóm Growth / Series A-C VC vì ticket size US$25M nằm trong khoảng US$10M-50M.</p>
+        </article>
+        <article class="card">
+          <h3>Hàm ý cho sản phẩm</h3>
+          <p>AI Fundraising Intelligence Copilot nên được định vị là công cụ nghiên cứu có kiểm chứng nguồn, không phải công cụ viết nội dung bằng AI chung chung. Bằng chứng quan trọng nhất là người dùng quay lại, pilot có trả tiền và độ chính xác của nguồn.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="completed-case" class="shell">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Deal Case</div>
+          <h2>Artisan AI - US$25M Series A.</h2>
+        </div>
+      </div>
+
+      <div class="grid cols-2">
+        <article class="card">
+          <h3>Tóm tắt deal - Artisan AI</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Hạng mục</th>
+                <th>Phân tích</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Tên startup</td><td>Artisan AI, Inc. / Artisan</td></tr>
+              <tr><td>Ngành</td><td>AI SaaS, AI agents, tự động hóa sales, tự động hóa công việc văn phòng.</td></tr>
+              <tr><td>Vòng gọi vốn</td><td>Series A.</td></tr>
+              <tr><td>Nhà đầu tư tham gia</td><td>Glade Brook Capital dẫn dắt vòng gọi vốn; các nguồn báo chí ghi nhận thêm Oliver Jung, Day One Ventures, BOND, Soma Capital, Sequoia Scout, Y Combinator, HubSpot Ventures và Fellows Fund.</td></tr>
+              <tr><td>Ticket size</td><td>US$25 million.</td></tr>
+              <tr><td>Thời điểm</td><td>Tháng 4/2025.</td></tr>
+              <tr><td>Deal này là gì?</td><td>Artisan xây dựng các “nhân viên AI” để xử lý những quy trình lặp lại trong doanh nghiệp. Sản phẩm đầu tiên là Ava, một đại diện phát triển kinh doanh bằng AI, tự động xử lý các bước sales chủ động như tìm lead, nghiên cứu khách hàng, gửi email và đặt lịch họp.</td></tr>
+              <tr><td>Thông tin được đối chiếu</td><td>Business Insider ghi nhận Artisan gọi vốn US$25M vòng Series A do Glade Brook Capital dẫn dắt; Axios cũng ghi nhận Artisan là startup xây AI agent cho sales và gọi vốn US$25M vòng Series A do Glade Brook dẫn dắt.</td></tr>
+              <tr><td>Nguồn 1</td><td><a href="https://www.businessinsider.com/pitch-deck-ai-agent-startup-artisan-series-a-funding-round-2025-4">Business Insider, April 2025</a>.</td></tr>
+              <tr><td>Nguồn 2</td><td><a href="https://www.axios.com/newsletters/axios-pro-rata-731ab586-b257-4131-991f-0230d4b970f8">Axios Pro Rata, April 2025</a>.</td></tr>
+              <tr><td>Ghi chú độ tin cậy</td><td>Cả hai nguồn đều là nguồn báo chí thứ cấp. Có chênh nhẹ ở danh sách nhà đầu tư tham gia, nhưng thống nhất ở fact chính: US$25M Series A và Glade Brook Capital là nhà đầu tư dẫn dắt.</td></tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="card">
+          <h3>Khác biệt AI</h3>
+          <ul>
+            <li><strong>Cách dùng AI cốt lõi:</strong> Artisan dùng AI agents để tự động hóa outbound sales: tìm lead, nghiên cứu khách hàng, cá nhân hóa email, follow-up, cập nhật CRM và đặt lịch họp.</li>
+            <li><strong>Độ sâu sản phẩm:</strong> Sản phẩm không chỉ là chatbot; Artisan cố gắng sở hữu một quy trình sales end-to-end có kết quả đo được.</li>
+            <li><strong>Lợi thế ngoài AI:</strong> Khả năng nắm quy trình sales, tích hợp với CRM/email, định vị “nhân viên AI”, dữ liệu vận hành từ campaign và chiến dịch go-to-market gây chú ý.</li>
+            <li><strong>Rủi ro khác biệt:</strong> Cụm “nhân viên AI” vẫn có thể mơ hồ, nhưng case này mạnh hơn vì kết quả mục tiêu rất cụ thể: tăng số cuộc hẹn được đặt và năng suất outbound sales.</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="grid cols-2" style="margin-top:16px">
+        <article class="card">
+          <h3>Định vị theo framework gọi vốn</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Framework</th>
+                <th>Định vị</th>
+                <th>Lý do</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Các giai đoạn gọi vốn cổ phần startup</td>
+                <td>Series A to Series B - Venture Capitalists</td>
+                <td>Deal là Series A, có VC dẫn dắt và Artisan đã có sản phẩm hướng tới khách hàng doanh nghiệp.</td>
+              </tr>
+              <tr>
+                <td>VC vs PE</td>
+                <td>Growth / Series A-C</td>
+                <td>Ticket size US$25M nằm trong khoảng Growth US$10M-50M của framework quy mô đầu tư; loại nhà đầu tư là VC/growth investor, không phải private equity mua quyền kiểm soát.</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="card">
+          <h3>Ngữ cảnh sản phẩm giả định</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Hạng mục</th>
+                <th>Nội dung</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Sản phẩm</td><td>AI Fundraising Intelligence Copilot.</td></tr>
+              <tr><td>Ngành</td><td>AI SaaS, công cụ cho founder, dữ liệu gọi vốn.</td></tr>
+              <tr><td>Khách hàng</td><td>Founder AI giai đoạn sớm, sinh viên khởi nghiệp, accelerator và incubator tại Việt Nam/Đông Nam Á.</td></tr>
+              <tr><td>Giai đoạn hiện tại</td><td>MVP/bản mẫu, chưa có số liệu sử dụng lớn.</td></tr>
+              <tr><td>Giá trị chính</td><td>Giúp founder tìm deal tương tự, map nhà đầu tư, kiểm nguồn và tạo fundraising brief có citation thay vì dựa vào bản tóm tắt AI chưa kiểm chứng.</td></tr>
+              <tr><td>Mô hình kinh doanh</td><td>Thu phí thuê bao US$29-99/tháng cho founder/đội ngũ nhỏ; gói doanh nghiệp cho accelerator, university lab hoặc incubator.</td></tr>
+            </tbody>
+          </table>
+        </article>
+      </div>
+
+      <article id="investors" class="card" style="margin-top:16px">
+        <h3>Bảng nhà đầu tư phù hợp - AI Fundraising Intelligence Copilot</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Nhà đầu tư / Quỹ</th>
+              <th>Loại nhà đầu tư</th>
+              <th>Ngành và giai đoạn tập trung</th>
+              <th>Ticket size điển hình</th>
+              <th>Nguồn</th>
+              <th>Lý do phù hợp / rủi ro</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Antler</td>
+              <td>VC giai đoạn pre-seed / Seed, có mô hình hỗ trợ xây dựng startup và accelerator.</td>
+              <td>Founder giai đoạn rất sớm, hình thành công ty, software/AI startup, có hoạt động toàn cầu và tại Đông Nam Á.</td>
+              <td>Thường phù hợp pre-seed/Seed; ticket size công khai thay đổi theo chương trình và quốc gia.</td>
+              <td><a href="https://www.antler.co/">Trang chính thức Antler</a>; các hồ sơ công khai mô tả Antler là nhà đầu tư toàn cầu giai đoạn sớm.</td>
+              <td>Phù hợp vì ý tưởng còn ở MVP/bản mẫu và cần hỗ trợ xây dựng đội ngũ, sản phẩm, đưa sản phẩm ra thị trường. Rủi ro: Antler thường cần thấy tốc độ thực thi mạnh, không chỉ một công cụ nghiên cứu đẹp.</td>
+            </tr>
+            <tr>
+              <td>500 Global</td>
+              <td>VC giai đoạn Seed, accelerator, nhà đầu tư toàn cầu giai đoạn sớm.</td>
+              <td>Startup công nghệ giai đoạn sớm, có mạng lưới toàn cầu và Đông Nam Á.</td>
+              <td>Phù hợp Seed/accelerator; mức cụ thể phụ thuộc chương trình và quỹ.</td>
+              <td><a href="https://500.co/">Trang chính thức 500 Global</a>; các hồ sơ công khai ghi nhận mạng lưới accelerator toàn cầu và hiện diện tại Đông Nam Á.</td>
+              <td>Phù hợp vì sản phẩm phục vụ quy trình làm việc của founder và có thể phân phối qua accelerator hoặc hệ sinh thái startup. Rủi ro: cần chứng minh người dùng quay lại và có chuyển đổi trả tiền, không chỉ tạo báo cáo một lần.</td>
+            </tr>
+            <tr>
+              <td>Do Ventures</td>
+              <td>VC giai đoạn sớm, tập trung vào Việt Nam.</td>
+              <td>Startup số tại Việt Nam, công nghệ cho consumer và enterprise, có hiểu biết thị trường nội địa.</td>
+              <td>Phù hợp giai đoạn sớm/Seed; ticket size phụ thuộc vòng gọi vốn và chiến lược quỹ.</td>
+              <td><a href="https://doventures.vc/">Trang chính thức Do Ventures</a>.</td>
+              <td>Phù hợp vì bài toán có tính địa phương: founder Việt Nam thiếu dữ liệu nhà đầu tư có cấu trúc và nguồn đáng tin. Rủi ro: quỹ có thể cần market size lớn hơn một công cụ cho founder cá nhân, nên cần pilot với incubator/accelerator.</td>
+            </tr>
+            <tr>
+              <td>Wavemaker Partners</td>
+              <td>VC Seed / Series A tại Đông Nam Á.</td>
+              <td>Enterprise, B2B software, deep tech và tự động hóa tại Đông Nam Á.</td>
+              <td>Phù hợp Seed đến Series A; ticket size công khai thay đổi theo từng deal.</td>
+              <td><a href="https://wavemaker.vc/">Trang chính thức Wavemaker Partners</a>.</td>
+              <td>Phù hợp nếu sản phẩm được định vị là B2B SaaS cho accelerator, nền tảng VC hoặc trường đại học. Rủi ro: nếu chỉ là công cụ consumer cho founder cá nhân thì chưa đủ chiều sâu enterprise.</td>
+            </tr>
+            <tr>
+              <td>Golden Gate Ventures</td>
+              <td>VC giai đoạn sớm tại Đông Nam Á.</td>
+              <td>Startup công nghệ tại Đông Nam Á; hồ sơ công khai ghi nhận hiện diện tại Việt Nam và định hướng early-stage.</td>
+              <td>Phù hợp Seed/Series A; mức cụ thể phụ thuộc từng vòng gọi vốn.</td>
+              <td><a href="https://www.goldengate.vc/">Trang chính thức Golden Gate Ventures</a>; các hồ sơ công khai ghi nhận hiện diện tại Đông Nam Á và Việt Nam.</td>
+              <td>Phù hợp vì quỹ quan tâm hệ sinh thái startup Đông Nam Á và có dấu chân tại Việt Nam. Rủi ro: cần chứng minh sản phẩm là quy trình venture intelligence có dữ liệu riêng hoặc kênh phân phối rõ, không chỉ là công cụ dùng một lần.</td>
+            </tr>
+          </tbody>
+        </table>
+      </article>
+    </section>
+
+    <section id="memo" class="shell">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Đánh giá vị thế thị trường</div>
+          <h2>Đánh giá khả năng gọi vốn của AI Fundraising Intelligence Copilot.</h2>
+        </div>
+        <p class="section-note">Kết luận chính: có thể gọi vốn sau khi có số liệu sử dụng thật; chưa nên gọi Seed từ quỹ lớn nếu mới chỉ có bản mẫu.</p>
+      </div>
+
+      <div class="grid cols-2">
+        <article class="card">
+          <h3>Thị trường và thời điểm</h3>
+          <p>Trong bối cảnh giá trị và số lượng deal VC tại Việt Nam giảm so với đỉnh 2021, nhà đầu tư sẽ không bị thuyết phục bởi một công cụ chỉ nói chung chung là “dùng AI”. Tuy vậy, AI Fundraising Intelligence Copilot vẫn có cơ hội gọi vốn vì nằm ở giao điểm của công cụ cho founder, dữ liệu gọi vốn và tự động hóa quy trình nghiên cứu bằng AI. Case Artisan AI cho thấy nhà đầu tư vẫn quan tâm tới AI agents nếu sản phẩm gắn với kết quả cụ thể, không chỉ dừng ở demo hay chatbot.</p>
+          <p>Định vị cốt lõi: sản phẩm không thay founder đi gọi vốn, mà giảm thời gian nghiên cứu từ nhiều giờ xuống vài phút bằng cơ sở dữ liệu deal, bảng nhà đầu tư phù hợp, kiểm chứng nguồn và tạo fundraising brief có citation.</p>
+        </article>
+        <article class="card">
+          <h3>Kết luận khả năng gọi vốn</h3>
+          <p class="quote">Ý tưởng này có thể gọi vốn nếu chứng minh được founder thật sự dùng lại hằng tuần, kết quả có nguồn đáng tin và có người sẵn sàng trả tiền từ accelerator, university lab hoặc team founder. Nếu mới chỉ có bản mẫu đẹp nhưng chưa có tỷ lệ quay lại hoặc pilot trả tiền, chưa nên gọi Seed từ quỹ lớn.</p>
+          <ul>
+            <li><strong>Phù hợp hiện tại:</strong> pre-seed nhỏ, grant, angel hoặc khoản đầu tư từ accelerator.</li>
+            <li><strong>Chưa phù hợp ngay:</strong> Seed lớn từ quỹ nếu chưa có dữ liệu sử dụng thật.</li>
+            <li><strong>Bằng chứng cần có:</strong> người dùng hoạt động, chuyển đổi trả tiền, độ chính xác của nguồn và thời gian tiết kiệm được trên mỗi brief.</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="grid cols-3" style="margin-top:16px">
+        <article class="card">
+          <h3>Ước tính unit economics</h3>
+          <ul>
+            <li>Gói cho founder/team nhỏ: US$29-99/tháng.</li>
+            <li>Chi phí phục vụ ước tính: US$5-20/người dùng/tháng, tùy mức dùng AI và tìm kiếm nguồn.</li>
+            <li>Contribution margin mục tiêu: dương nếu giá từ US$49/tháng trở lên hoặc có giới hạn usage hợp lý.</li>
+            <li>Ví dụ: US$49 doanh thu - US$12 chi phí phục vụ = US$37 contribution margin/người dùng/tháng.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Nhu cầu vốn</h3>
+          <ul>
+            <li>Mức gọi pre-seed giả định: US$150K-250K.</li>
+            <li>Runway mục tiêu: 12-18 tháng.</li>
+            <li>Dùng cho phát triển sản phẩm, quy trình kiểm chứng dữ liệu/nguồn, 5-10 đối tác pilot và bán hàng trực tiếp bởi founder.</li>
+            <li>Không nên chi mạnh cho quảng cáo trả phí trước khi có tỷ lệ quay lại rõ.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>KPI Tới Vòng Tiếp Theo</h3>
+          <ul>
+            <li>300-500 founder hoạt động hoặc 5-10 pilot với accelerator/university.</li>
+            <li>30-40% tỷ lệ quay lại hằng tháng.</li>
+            <li>20-50 team trả tiền hoặc US$3K-10K MRR.</li>
+            <li>Đo được thời gian tiết kiệm: brief có citation được tạo trong vài phút thay vì vài giờ nghiên cứu thủ công.</li>
+          </ul>
+        </article>
+      </div>
+
+      <article class="card" style="margin-top:16px">
+        <h3>Nhận định tổng hợp</h3>
+        <p>AI Fundraising Intelligence Copilot có thể gọi vốn trong bối cảnh hiện tại, nhưng chỉ sau khi chứng minh được số liệu sử dụng cụ thể. Thị trường VC Việt Nam/Đông Nam Á đang thận trọng hơn: số lượng deal, tổng giá trị deal và check size không còn dễ như giai đoạn 2021. Vì vậy, một sản phẩm chỉ nói “dùng AI để viết brief” sẽ bị xem là mơ hồ. Điểm mạnh của ý tưởng là giải quyết một vấn đề thật của founder giai đoạn sớm: tìm deal tương tự, hiểu giai đoạn gọi vốn, lọc nhà đầu tư phù hợp, kiểm nguồn và biến dữ liệu rời rạc thành fundraising brief có thể sử dụng ngay.</p>
+        <p>Khác biệt AI cần được định vị như năng lực hiểu và xử lý quy trình nghiên cứu gọi vốn, không phải chatbot. Sản phẩm nên chứng minh rằng nó giảm thời gian nghiên cứu một fundraising brief từ nhiều giờ xuống vài phút, đồng thời vẫn giữ nguồn rõ ràng. Nếu có dữ liệu riêng từ các deal đã kiểm chứng, hệ thống phân loại nhà đầu tư cho Việt Nam/Đông Nam Á và logic chấm mức độ phù hợp với investment thesis, sản phẩm sẽ có lợi thế tốt hơn một công cụ chỉ bọc quanh LLM.</p>
+        <p>Unit economics sơ bộ có thể hợp lý nếu bán theo mô hình thuê bao. Giả định gói founder/team là US$49/tháng, chi phí phục vụ gồm AI inference, tìm kiếm, thu thập dữ liệu và kiểm chứng nguồn khoảng US$12/người dùng/tháng, contribution margin là US$37/người dùng/tháng. Ở gói US$99/tháng cho team nhỏ hoặc license cho accelerator/university lab, biên lợi nhuận có thể tốt hơn nếu giới hạn usage và xử lý theo batch hiệu quả.</p>
+        <p>Nhu cầu vốn hợp lý ở giai đoạn này là US$150K-250K pre-seed để có 12-18 tháng runway. Tiền nên dùng cho sản phẩm, data pipeline, kiểm chứng nguồn, 5-10 pilot với accelerator/university lab và bán hàng trực tiếp bởi founder. KPI trước vòng tiếp theo là 300-500 founder hoạt động hoặc 5-10 pilot tổ chức, 30-40% tỷ lệ quay lại hằng tháng, 20-50 team trả tiền hoặc US$3K-10K MRR. Nếu đạt các KPI này, ý tưởng có thể chuyển từ một công cụ AI thử nghiệm thành quy trình venture intelligence đủ bằng chứng để nói chuyện với nhà đầu tư Seed.</p>
+      </article>
+    </section>
+
+    <section id="sources" class="shell">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Nguồn tham khảo</div>
+          <h2>Danh sách nguồn sử dụng.</h2>
+        </div>
+      </div>
+
+      <article class="card">
+        <h3>Nguồn đã dùng</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Nhóm</th>
+              <th>Nguồn</th>
+              <th>Dùng để kiểm gì?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Deal Artisan AI</td>
+              <td><a href="https://www.businessinsider.com/pitch-deck-ai-agent-startup-artisan-series-a-funding-round-2025-4">Business Insider - bài viết về pitch deck và vòng Series A của Artisan</a></td>
+              <td>Ticket size US$25M, vòng Series A, Glade Brook Capital dẫn dắt, sản phẩm Ava/AI employees và các nhà đầu tư tham gia.</td>
+            </tr>
+            <tr>
+              <td>Deal Artisan AI</td>
+              <td><a href="https://www.axios.com/newsletters/axios-pro-rata-731ab586-b257-4131-991f-0230d4b970f8">Axios Pro Rata - ghi nhận vòng gọi vốn của Artisan AI</a></td>
+              <td>Đối chiếu fact chính: US$25M Series A, Glade Brook Capital dẫn dắt và định vị AI sales agent.</td>
+            </tr>
+            <tr>
+              <td>Nhà đầu tư</td>
+              <td><a href="https://www.antler.co/">Trang chính thức Antler</a></td>
+              <td>Xác nhận quỹ, định vị giai đoạn sớm/hỗ trợ xây dựng startup và mức độ liên quan tới Đông Nam Á.</td>
+            </tr>
+            <tr>
+              <td>Nhà đầu tư</td>
+              <td><a href="https://500.co/">Trang chính thức 500 Global</a></td>
+              <td>Xác nhận quỹ, định vị giai đoạn sớm/accelerator toàn cầu và mức độ phù hợp với hệ sinh thái startup.</td>
+            </tr>
+            <tr>
+              <td>Nhà đầu tư</td>
+              <td><a href="https://doventures.vc/">Trang chính thức Do Ventures</a></td>
+              <td>Xác nhận mức độ phù hợp với thị trường Việt Nam, công cụ cho founder và hệ sinh thái startup số.</td>
+            </tr>
+            <tr>
+              <td>Nhà đầu tư</td>
+              <td><a href="https://wavemaker.vc/">Trang chính thức Wavemaker Partners</a></td>
+              <td>Xác nhận mức độ phù hợp với B2B, enterprise và SaaS tại Đông Nam Á.</td>
+            </tr>
+            <tr>
+              <td>Nhà đầu tư</td>
+              <td><a href="https://www.goldengate.vc/">Trang chính thức Golden Gate Ventures</a></td>
+              <td>Xác nhận mức độ phù hợp với startup giai đoạn sớm tại Đông Nam Á và Việt Nam.</td>
+            </tr>
+          </tbody>
+        </table>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell">Day 26 - Fundraising Intelligence Brief.</div>
+  </footer>
+</body>
+</html>
